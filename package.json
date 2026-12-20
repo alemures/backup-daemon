@@ -6,10 +6,10 @@
   "license": "ISC",
   "dependencies": {
     "chokidar": "^3.5.3",
-    "rsync": "~0.6.1",
+    "rsync": "~0.7.0",
     "taskerjs": "^2.0.1",
-    "winston": "^3.8.2",
-    "yargs": "^17.6.2"
+    "utjs": "^5.0.0",
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
     "@types/jest": "^29.4.0",

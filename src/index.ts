@@ -2,9 +2,14 @@ import chokidar from 'chokidar';
 import Rsync from 'rsync';
 import { Delayer } from 'taskerjs';
 import yargs from 'yargs/yargs';
-import winston from 'winston';
+import { logger } from 'utjs';
 
-const LOG_LEVELS = ['debug', 'info', 'warn', 'error'];
+const LOG_LEVELS = {
+  debug: logger.DEBUG,
+  info: logger.INFO,
+  warn: logger.WARN,
+  error: logger.ERROR,
+};
 
 const argv = yargs(process.argv.slice(2))
   .usage('Usage: $0 source destination [options]')
@@ -36,8 +41,8 @@ const argv = yargs(process.argv.slice(2))
     l: {
       alias: 'log',
       type: 'string',
-      choices: LOG_LEVELS,
-      default: LOG_LEVELS[1],
+      choices: Object.keys(LOG_LEVELS),
+      default: Object.keys(LOG_LEVELS)[1],
       describe: 'Log level',
     },
   })
@@ -47,20 +52,8 @@ const argv = yargs(process.argv.slice(2))
 
 const source = String(argv._[0]);
 const destination = String(argv._[1]);
-const logger = winston.createLogger({
-  level: argv.l,
-  transports: [new winston.transports.Console()],
-  format: winston.format.combine(
-    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
-    winston.format.errors({ stack: true }),
-    winston.format.printf(
-      ({ timestamp, level, message, stack }) =>
-        `${timestamp as string} [${level.toUpperCase().padEnd(5)}] ${
-          stack !== undefined ? (stack as string) : (message as string)
-        }`
-    )
-  ),
-});
+logger.setLogLevel(LOG_LEVELS[argv.l as keyof typeof LOG_LEVELS]);
+logger.setPrettify(true);
 
 function stringifyItems(items: (string | number)[]) {
   return items.map((item) => String(item));
